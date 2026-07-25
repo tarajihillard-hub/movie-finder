@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+
+<html>
+    <head>
+        <title>Who got next?</title>
+        <link rel="stylesheet" href="styles.css" type="text/css">
+    </head>
+
+    <body>
+        <h1>Create your list of movies to watch</h1>
+
+        <section>
+            <label for="title">Title:</label><br>
+            <input type="text" id="title"><br>
+            <label for="release-year">Year:</label><br>
+            <input type="text" id="release-year">
+            <button id="search">Search</button>
+        </section>
+
+        <div id="movie-result">
+            <!-- The currrent OMDb search result here -->
+            <img id="poster-result" alt="Video Poster" width="500" height="600">
+            <p id="name">Name: </p>
+            <p id="description">Description: </p>
+            <p id="year">Year: </p>
+            <button id="add">Add To List</button>
+        </div>
+
+        <section>
+            <h2>My Movie Watchlist</h2>
+
+                <div id="movie-cards">
+                    <!-- JavaScript adds movie cards here -->
+                </div>
+        </section>
+
+
+        <script src="main.js"></script>
+    </body>
+</html>
