@@ -1,55 +1,75 @@
-const express = require('express');
-const morgan = require('morgan');
-const path = require('path');
+const express = require("express");
+const morgan = require("morgan");
+const path = require("path");
 const axios = require("axios");
 require("dotenv").config();
 
 const cache = {};
-
-
 const app = express();
 
-app.use(morgan("dev")); // log all requests in dev format
+app.use(morgan("dev"));
 
-
-// When making calls to the OMDB API make sure to append the '&apikey=8730e0e' parameter
-app.get("/movie", function (req, res) {
+app.get("/", function (req, res, next) {
+    const imdbId = req.query.i;
     const title = req.query.t;
     const year = req.query.y;
-    const key = `${title}-${year}`;
 
-    // Check cache first
+    // No movie search: let Express serve index.html
+    if (!imdbId && !title) {
+        return next();
+    }
+
+    const key = imdbId
+        ? `i-${imdbId}`
+        : `t-${title}-${year || ""}`;
+
+    // Return cached data
     if (cache[key]) {
         console.log("Returned from cache");
         return res.json(cache[key]);
     }
 
-    console.log("Calling OMDb");
-    // If not cached, Axios calls OMDb
-    // Send the resulting movie object back with res.json(...)
-    axios
-    .get("https://www.omdbapi.com/", {
-      params: {
-        t: title,
-        y: year,
+    const params = {
         apikey: process.env.OMDB_API_KEY
-      }
-    })
-    .then(function (response) {
+    };
 
-    cache[key] = response.data;
+    if (imdbId) {
+        params.i = imdbId;
+    }
 
-    res.json(response.data);
-    })
-    .catch(function (error) {
-      console.error(error);
-      res.status(500).json({
-        error: "Could not retrieve movie data"
-      });
-    });
+    if (title) {
+        params.t = title;
+    }
 
+    if (year) {
+        params.y = year;
+    }
+
+    console.log("Calling OMDb");
+
+    axios
+        .get("https://www.omdbapi.com/", {
+            params: params
+        })
+        .then(function (response) {
+            cache[key] = response.data;
+            res.status(200).json(response.data);
+        })
+        .catch(function (error) {
+            console.error(
+                error.response?.data || error.message
+            );
+
+            res.status(500).json({
+                error: "Could not retrieve movie data"
+            });
+        });
 });
 
-app.use(express.static(path.join(__dirname, "..", "front_end"))); // serves the entire front_end folder contents
+app.use(
+    express.static(
+        path.join(__dirname, "..", "front_end")
+    )
+);
 
 module.exports = app;

@@ -16,7 +16,7 @@ buttonSearch.addEventListener("click" , function() {
     let title = inputTitle.value;
     let year = inputYear.value;
 
-    fetch(`/movie?t=${encodeURIComponent(title)}&y=${encodeURIComponent(year)}`)
+    fetch(`/?t=${encodeURIComponent(title)}&y=${encodeURIComponent(year)}`)
         .then(response => response.json())
         .then(movie => {
             console.log(movie);
